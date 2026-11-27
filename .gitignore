@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# caché de entrenamientos (pesada y regenerable con experimentos.py)
+resultados/cache/
+*.pdf
