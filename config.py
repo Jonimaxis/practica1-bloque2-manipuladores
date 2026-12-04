@@ -17,7 +17,11 @@ EPISODIOS_EVALUACION = 100    # episodios para evaluar la política aprendida (s
 # Al terminar el entrenamiento se abre una ventana con el agente jugando con lo aprendido (sin explorar)
 VER_AGENTE = True
 EPISODIOS_VISUALES = 3
-CARPETA_RESULTADOS = "resultados"
+CARPETA_RESULTADOS = "resultados"   # cada ejecución se guarda en su propia carpeta (ver resultados.py)
+
+# Recompensa mínima de un episodio de evaluación para contarlo como éxito
+# (FrozenLake: llegar a la meta da 1; LunarLander: se considera resuelto a partir de 200)
+UMBRAL_EXITO = {"frozenlake": 1.0, "lunarlander": 200.0}
 
 # ---------------------------------------------------------------------------------------------
 # Entornos

@@ -71,4 +71,5 @@ def entrenar(env, params, rng):
         return greedy(Q[estado], rng)
 
     politica.Q = Q          # por si se quiere analizar la tabla aprendida (V(s) = max Q, flechas...)
+    historial["Q"] = Q      # para la gráfica de la tabla Q y para guardarla
     return politica, historial

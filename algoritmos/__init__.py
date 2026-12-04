@@ -15,7 +15,10 @@ funcionen igual con cualquiera de ellos:
                   "recompensa": recompensa total del episodio
                   "pasos":      nº de pasos del episodio
                   "epsilon":    ε (o τ) usado en el episodio
-              (se pueden añadir más claves, pero estas tres son obligatorias)
+              (estas tres son obligatorias; se pueden añadir más claves. Recomendada:
+                  "Q": la tabla Q final (estados × acciones) → main.py dibuja la política
+                       aprendida sobre el mapa de FrozenLake y la guarda para comparar)
+              Todo el historial se guarda en resultados/<ejecución>/datos.npz.
 
 Esqueleto mínimo de un episodio (lo que cambia entre algoritmos es CUÁNDO y CÓMO se actualiza Q):
 

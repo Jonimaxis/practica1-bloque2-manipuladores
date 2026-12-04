@@ -26,4 +26,5 @@ def entrenar(env, params, rng):
     def politica(estado):
         return greedy(Q[estado], rng)
 
+    historial["Q"] = Q      # para la gráfica de la tabla Q y para guardarla
     return politica, historial
