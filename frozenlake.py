@@ -45,19 +45,26 @@ def analizar_algoritmos_politicas(entorno, titulo):
     return res
 
 
+def analizar_barrido(entorno, titulo, nombre_exp):
+    """Cualquier otro experimento de config.EXPERIMENTOS[entorno] (barridos de α, γ, ε, τ...)."""
+    gr.usar_entorno(entorno)
+    res = ejecutar_experimento(entorno, nombre_exp)
+    t = f"{titulo}: {nombre_exp}"
+    gr.imprimir_tabla(gr.tabla_resumen(res), t, f"barrido_{nombre_exp}")
+    gr.curvas_aprendizaje(res, t, f"barrido_{nombre_exp}_curvas")
+    gr.convergencia_valor(res, f"{t} — convergencia de la función de valor", f"barrido_{nombre_exp}_convergencia")
+    desc = crear_entorno(entorno).unwrapped.desc
+    gr.mapas_politica_frozenlake({k: v[0] for k, v in res.items()}, desc,
+                                 f"{t} — política y V(s) aprendidas (1ª semilla)", f"barrido_{nombre_exp}_mapas")
+
+
 if __name__ == "__main__":
-    analizar_algoritmos_politicas("frozenlake", "FrozenLake 4x4 determinista")
-
-    # Efecto de γ en el entorno determinista (agente miope vs. visionario)
-    gr.usar_entorno("frozenlake")
-    res_g = ejecutar_experimento("frozenlake", "gamma")
-    gr.imprimir_tabla(gr.tabla_resumen(res_g), "FrozenLake determinista: barrido de γ", "barrido_gamma")
-    gr.curvas_aprendizaje(res_g, "FrozenLake determinista: barrido de γ", "barrido_gamma_curvas", mostrar_exploracion=False)
-    desc = crear_entorno("frozenlake").unwrapped.desc
-    gr.mapas_politica_frozenlake({k: v[0] for k, v in res_g.items()}, desc,
-                                 "Efecto de γ en V(s): cuánto 've' el agente la meta", "barrido_gamma_mapas")
-
-    analizar_algoritmos_politicas("frozenlake_resbaladizo", "FrozenLake 4x4 resbaladizo")
+    for entorno, titulo in (("frozenlake", "FrozenLake 4x4 determinista"),
+                            ("frozenlake_resbaladizo", "FrozenLake 4x4 resbaladizo")):
+        analizar_algoritmos_politicas(entorno, titulo)
+        for nombre_exp in config.EXPERIMENTOS[entorno]:
+            if nombre_exp != "algoritmos_politicas":
+                analizar_barrido(entorno, titulo, nombre_exp)
 
     if config.MOSTRAR_FIGURAS:
         plt.show()

@@ -1,4 +1,4 @@
-### FrozenLake determinista: barrido de γ
+### FrozenLake 4x4 determinista: gamma
 
 | Configuración | Recompensa entreno (últ. 10 %) | % meta | Recompensa greedy | % éxito greedy (≥1.0) | Ep. convergencia (MA≥0.9) | Std recompensa | Tiempo (s) |
 |---|---|---|---|---|---|---|---|
