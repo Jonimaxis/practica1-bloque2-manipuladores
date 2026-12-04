@@ -16,7 +16,7 @@ Comparativa de **Monte Carlo**, **SARSA**, **Q-Learning** y **DQN** con polític
 | `config.py` | **Todos los parámetros**: entornos, discretizaciones, α, γ, ε, τ, parámetros de DQN, episodios, semillas, experimentos y agente final. Es el único archivo que hay que tocar para experimentar. |
 | `entorno.py` | Creación de los entornos y adaptación de la observación: `DiscretizadorLunar` (tabulares), observación continua (DQN en LunarLander), one-hot (DQN en FrozenLake). Detección de la causa de fin de episodio. |
 | `politicas.py` | Greedy, ε-greedy, softmax y decaimiento lineal/exponencial de ε y τ con valor mínimo. |
-| `algoritmos.py` | Monte Carlo (every-visit, α constante), SARSA y Q-Learning tabulares + evaluación greedy. |
+| `algoritmos.py` | Monte Carlo (versión del temario: every-visit, Q = media de los retornos), SARSA y Q-Learning tabulares + evaluación greedy. |
 | `dqn.py` | DQN en numpy: red neuronal (ReLU + Adam), memoria de repetición y red objetivo. |
 | `experimentos.py` | Lanza los experimentos de `config.EXPERIMENTOS` en paralelo y los guarda en `resultados/cache` (caché). |
 | `graficas.py` | Tablas resumen y gráficas (curvas de aprendizaje, convergencia de Q, estados terminales, política aprendida, trayectorias). |

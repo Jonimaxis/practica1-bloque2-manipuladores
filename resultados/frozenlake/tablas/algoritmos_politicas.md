@@ -2,9 +2,9 @@
 
 | Configuración | Recompensa entreno (últ. 10 %) | % meta | Recompensa greedy | % éxito greedy (≥1.0) | Ep. convergencia (MA≥0.9) | Std recompensa | Tiempo (s) |
 |---|---|---|---|---|---|---|---|
-| montecarlo|greedy | 1.0 ± 0.0 | 100 | 1.0 ± 0.0 | 100 | 106 (3/3) | 0.0 | 1 |
-| montecarlo|epsilon_greedy | 0.9 ± 0.0 | 88 | 1.0 ± 0.0 | 100 | 1042 (3/3) | 0.3 | 1 |
-| montecarlo|softmax | 1.0 ± 0.0 | 100 | 1.0 ± 0.0 | 100 | 888 (3/3) | 0.0 | 2 |
+| montecarlo|greedy | 1.0 ± 0.0 | 100 | 1.0 ± 0.0 | 100 | 122 (3/3) | 0.0 | 0 |
+| montecarlo|epsilon_greedy | 0.9 ± 0.0 | 89 | 1.0 ± 0.0 | 100 | 1159 (3/3) | 0.3 | 0 |
+| montecarlo|softmax | 1.0 ± 0.0 | 100 | 1.0 ± 0.0 | 100 | 1014 (3/3) | 0.0 | 1 |
 | sarsa|greedy | 1.0 ± 0.0 | 100 | 1.0 ± 0.0 | 100 | 187 (3/3) | 0.0 | 1 |
 | sarsa|epsilon_greedy | 0.9 ± 0.0 | 90 | 1.0 ± 0.0 | 100 | 1068 (3/3) | 0.3 | 1 |
 | sarsa|softmax | 1.0 ± 0.0 | 100 | 1.0 ± 0.0 | 100 | 1068 (3/3) | 0.0 | 2 |

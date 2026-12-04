@@ -89,7 +89,8 @@ DISCRETIZACIONES = {
 # =============================================================================================
 # 3. PARÁMETROS DE LOS ALGORITMOS TABULARES (y comunes con DQN)
 # =============================================================================================
-#   alpha: tasa de aprendizaje α            gamma: factor de descuento γ (miope ≈ 0, visionario ≈ 1)
+#   alpha: tasa de aprendizaje α (SARSA y Q-Learning; Monte Carlo no la usa: Q = media de los retornos)
+#   gamma: factor de descuento γ (miope ≈ 0, visionario ≈ 1)
 #   q_inicial: valor inicial de Q (alto = "optimista" → el agente explora aunque sea greedy)
 #   ε-greedy: ε decae de eps_inicial a eps_min durante la fracción 'eps_fraccion_decaimiento' de los
 #             episodios y luego se queda en eps_min (siempre queda algo de exploración)

@@ -66,10 +66,12 @@ def guardar(fig, nombre):
 
 
 def episodios_hasta_convergencia(recompensas, umbral=None, w=None):
-    """1er episodio en el que la media móvil alcanza el umbral (np.nan si nunca lo alcanza)."""
+    """1er episodio en el que la media móvil (ventana completa) alcanza el umbral (np.nan si nunca)."""
     umbral = UMBRAL_CONVERGENCIA if umbral is None else umbral
+    w = w or VENTANA_MEDIA
     mm = media_movil(recompensas, w)
     idx = np.flatnonzero(mm >= umbral)
+    idx = idx[idx >= w - 1]                       # solo con la ventana completa (evita falsos positivos al inicio)
     return float(idx[0] + 1) if len(idx) else np.nan
 
 

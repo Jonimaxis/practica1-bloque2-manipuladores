@@ -4,8 +4,9 @@ algoritmos.py — Monte Carlo, SARSA y Q-Learning tabulares + evaluación de la 
 Los tres algoritmos comparten el mismo bucle de entrenamiento y solo cambian en CÓMO y CUÁNDO
 actualizan la tabla Q:
 
-  Monte Carlo (every-visit, α constante): espera al final del episodio y actualiza con el
-      retorno real  G_t = r_{t+1} + γ r_{t+2} + ...      Q(s,a) ← Q(s,a) + α [G_t − Q(s,a)]
+  Monte Carlo (el del temario, every-visit): espera al final del episodio, recorre la trayectoria
+      hacia atrás calculando el retorno real  G ← γ G + r  y hace Q(s,a) = media de TODOS los
+      retornos observados para (s,a) en todos los episodios (no usa α).
   SARSA (on-policy TD(0)): actualiza en cada paso con la acción que REALMENTE se va a tomar
       Q(s,a) ← Q(s,a) + α [r + γ Q(s',a') − Q(s,a)]
   Q-Learning (off-policy TD(0)): actualiza en cada paso con la MEJOR acción del siguiente estado
@@ -31,7 +32,8 @@ def entrenar(env, params, semilla, causa_fn=None, eval_cada=0, eval_episodios=0,
     """
     Entrena un agente y devuelve un diccionario con la tabla Q y todas las métricas por episodio.
 
-    params: diccionario como config.PARAMS_BASE (algoritmo, política, α, γ, ε/τ, episodios...)
+    params: diccionario como config.PARAMS[entorno] (algoritmo, política, α, γ, ε/τ, episodios...).
+            Monte Carlo no usa α (Q es la media de los retornos).
     """
     causa_fn = causa_fn or _sin_causa
     alg = params["algoritmo"]
@@ -42,6 +44,7 @@ def entrenar(env, params, semilla, causa_fn=None, eval_cada=0, eval_episodios=0,
     n_s, n_a = env.observation_space.n, env.action_space.n
     Q = np.full((n_s, n_a), float(params["q_inicial"]))
     visitas = np.zeros(n_s, dtype=np.int64)       # nº de veces que se ha visitado cada estado
+    n_retornos = np.zeros((n_s, n_a), dtype=np.int64)   # Monte Carlo: nº de retornos de cada (s,a) = len(M[s,a])
 
     # Métricas por episodio
     m = {k: np.zeros(n_ep) for k in ("recompensa", "pasos", "causa", "param_exploracion",
@@ -83,11 +86,18 @@ def entrenar(env, params, semilla, causa_fn=None, eval_cada=0, eval_episodios=0,
                 suma_delta += abs(delta)
             s, a = s2, a2
 
-        if alg == "montecarlo":                    # actualización hacia atrás con el retorno real
+        if alg == "montecarlo":
+            # Algoritmo del temario:
+            #   G ← 0;  for t = T−1 .. 0:  G ← γ G + r_{t+1};  M[s_t, a_t].append(G)
+            #   Q[s, a] ← mean(M[s, a])
+            # En vez de guardar la lista M[s,a] (en LunarLander serían millones de retornos) se usa la
+            # media incremental, que da EXACTAMENTE el mismo valor:
+            #   N[s,a] += 1;  Q[s,a] += (G − Q[s,a]) / N[s,a]
             ret = 0.0
             for (st, at, rt) in reversed(trayectoria):
-                ret = rt + gamma * ret
-                delta = alpha * (ret - Q[st, at])
+                ret = gamma * ret + rt
+                n_retornos[st, at] += 1
+                delta = (ret - Q[st, at]) / n_retornos[st, at]
                 Q[st, at] += delta
                 suma_delta += abs(delta)
 
