@@ -45,6 +45,14 @@ python main.py --no-ver                                 # sin la ventana final
 python main.py --etiqueta gamma05                       # nombre para reconocerla al comparar
 ```
 
+**Configuración personal:** `config.py` es compartido; no lo cambiéis para vuestras pruebas. Cread un
+`config_local.py` (git lo ignora) con solo lo que queráis cambiar, p. ej.:
+
+```python
+ALGORITMO = "qlearning"
+PARAMS["gamma"] = 0.5
+```
+
 ## Resultados y comparaciones
 
 Cada ejecución de `main.py` se guarda en su propia carpeta y nunca sobrescribe a otra:
