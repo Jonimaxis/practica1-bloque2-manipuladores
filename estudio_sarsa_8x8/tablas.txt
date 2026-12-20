@@ -1,0 +1,102 @@
+SARSA en FrozenLake 8x8 sin resbalar · semilla 42
+Base de partida: {'episodios': 5000, 'alpha': 0.1, 'gamma': 0.95, 'eps_inicial': 1.0, 'eps_min': 0.1, 'eps_decaimiento': 0.999, 'tau': 1.0, 'politica': 'epsilon_greedy'}
+
+éxito eval / pasos eval: jugando sin explorar, al terminar de entrenar
+1ª meta: primer episodio que llega a la meta (hasta entonces no hay recompensa de la que aprender)
+convergencia: episodio en que la curva ha hecho el 90 % de su mejora (respecto a su propio nivel final)
+rec. media: fracción de episodios con éxito en todo el entrenamiento (alta = aprende pronto)
+rec. final / pasos final: último 10 % del entrenamiento, todavía explorando
+oscilación: cuánto sube y baja la curva al final (0 = estable) · V(inicio): max Q en la salida
+
+## 1. alpha
+Fijos: episodios=5000, gamma=0.95, eps_inicial=1.0, eps_min=0.1, eps_decaimiento=0.999, tau=1.0, politica=epsilon_greedy
+alpha | éxito eval | pasos eval | 1ª meta (ep.) | convergencia (ep.) | rec. media | rec. final | pasos final | oscilación | V(inicio)
+-------------------------------------------------------------------------------------------------------------------------------------
+ 0.05 |       100% |       14.0 |           149 |               1533 |       0.63 |       0.89 |        15.3 |      0.035 |    0.3762
+  0.1 |       100% |       14.0 |           149 |               2001 |       0.63 |       0.91 |        16.0 |      0.034 |    0.3794
+  0.3 |         0% |      100.0 |           149 |               1694 |       0.65 |       0.92 |        18.6 |      0.044 |    0.3934
+  0.5 |       100% |       14.0 |           149 |               1816 |       0.63 |       0.92 |        21.4 |      0.063 |    0.4013
+  1.0 |        12% |       27.6 |           149 |               1863 |       0.03 |       0.02 |        39.0 |      0.070 |    0.0000
+Mejor valor de alpha: 0.1 (casi empatado con 0.05, 0.5) | ELEGIDO: 0.1
+
+## 1b. alpha: éxito en evaluación parando entre los episodios 4000 y 5000 (cada 100)
+alpha=0.05: 100 100 100 100 100 100 100 100 100 100 100  | paradas con 100 %: 11/11
+alpha=0.1: 100 100 100 100 100 100 100 100 100 100 100  | paradas con 100 %: 11/11
+alpha=0.3: 100   0   0   0 100 100 100 100 100 100   0  | paradas con 100 %: 7/11
+alpha=0.5:   0 100 100   0   0 100 100 100 100 100 100  | paradas con 100 %: 8/11
+alpha=1.0:   9   0   0   0   0   0   0   3   2   5  12  | paradas con 100 %: 0/11
+
+## 2. gamma
+Fijos: episodios=5000, alpha=0.1, eps_inicial=1.0, eps_min=0.1, eps_decaimiento=0.999, tau=1.0, politica=epsilon_greedy
+gamma | éxito eval | pasos eval | 1ª meta (ep.) | convergencia (ep.) | rec. media | rec. final | pasos final | oscilación | V(inicio)
+-------------------------------------------------------------------------------------------------------------------------------------
+  0.5 |       100% |       14.0 |           149 |               1534 |       0.64 |       0.90 |        15.2 |      0.034 |    0.0001
+  0.8 |       100% |       14.0 |           149 |               1533 |       0.63 |       0.89 |        15.1 |      0.029 |    0.0342
+ 0.95 |       100% |       14.0 |           149 |               2001 |       0.63 |       0.91 |        16.0 |      0.034 |    0.3794
+ 0.99 |       100% |       14.0 |           149 |               1476 |       0.61 |       0.82 |        22.0 |      0.060 |    0.6329
+Mejor valor de gamma: 0.5 (casi empatado con 0.8, 0.95) | ELEGIDO: 0.95
+
+## 3. eps_decaimiento
+Fijos: episodios=5000, alpha=0.1, gamma=0.95, eps_inicial=1.0, eps_min=0.1, tau=1.0, politica=epsilon_greedy
+eps_decaimiento | éxito eval | pasos eval | 1ª meta (ep.) | convergencia (ep.) | rec. media | rec. final | pasos final | oscilación | V(inicio)
+-----------------------------------------------------------------------------------------------------------------------------------------------
+          0.995 |       100% |       14.0 |           149 |                869 |       0.78 |       0.93 |        16.0 |      0.028 |    0.4261
+          0.999 |       100% |       14.0 |           149 |               2001 |       0.63 |       0.91 |        16.0 |      0.034 |    0.3794
+         0.9995 |       100% |       14.0 |           149 |               3212 |       0.54 |       0.95 |        15.5 |      0.038 |    0.4247
+Mejor valor de eps_decaimiento: 0.995 | ELEGIDO: 0.995
+
+## 4. eps_min
+Fijos: episodios=5000, alpha=0.1, gamma=0.95, eps_inicial=1.0, eps_decaimiento=0.995, tau=1.0, politica=epsilon_greedy
+eps_min | éxito eval | pasos eval | 1ª meta (ep.) | convergencia (ep.) | rec. media | rec. final | pasos final | oscilación | V(inicio)
+---------------------------------------------------------------------------------------------------------------------------------------
+   0.01 |       100% |       14.0 |           149 |                862 |       0.84 |       0.99 |        14.1 |      0.014 |    0.4836
+   0.05 |       100% |       14.0 |           149 |                864 |       0.81 |       0.96 |        14.9 |      0.016 |    0.4782
+    0.1 |       100% |       14.0 |           149 |                869 |       0.78 |       0.93 |        16.0 |      0.028 |    0.4261
+Mejor valor de eps_min: 0.01 (casi empatado con 0.05) | ELEGIDO: 0.01
+
+## 5. tau
+Fijos: episodios=5000, alpha=0.1, gamma=0.95, eps_inicial=1.0, eps_min=0.01, eps_decaimiento=0.995, politica=epsilon_greedy
+ tau | éxito eval | pasos eval | 1ª meta (ep.) | convergencia (ep.) | rec. media | rec. final | pasos final | oscilación | V(inicio)
+------------------------------------------------------------------------------------------------------------------------------------
+0.01 |       100% |       14.0 |           523 |               1579 |       0.71 |       1.00 |        14.0 |      0.000 |    0.5133
+0.05 |       100% |       14.0 |           523 |               2446 |       0.55 |       1.00 |        14.0 |      0.000 |    0.5133
+ 0.1 |       100% |       14.0 |           523 |               2895 |       0.46 |       1.00 |        22.4 |      0.007 |    0.3549
+ 0.5 |       100% |       14.0 |           523 |              nunca |       0.00 |       0.00 |        32.0 |      0.007 |    0.0000
+ 1.0 |       100% |       14.0 |           523 |              nunca |       0.00 |       0.00 |        32.1 |      0.006 |    0.0000
+Mejor valor de tau: 0.01 | ELEGIDO: 0.01
+
+## 6. politica
+Fijos: episodios=5000, alpha=0.1, gamma=0.95, eps_inicial=1.0, eps_min=0.01, eps_decaimiento=0.995, tau=0.01
+      politica | éxito eval | pasos eval | 1ª meta (ep.) | convergencia (ep.) | rec. media | rec. final | pasos final | oscilación | V(inicio)
+----------------------------------------------------------------------------------------------------------------------------------------------
+        greedy |       100% |       14.0 |           611 |                930 |       0.83 |       1.00 |        14.0 |      0.000 |    0.5133
+epsilon_greedy |       100% |       14.0 |           149 |                862 |       0.84 |       0.99 |        14.1 |      0.014 |    0.4836
+       softmax |       100% |       14.0 |           523 |               1579 |       0.71 |       1.00 |        14.0 |      0.000 |    0.5133
+Mejor valor de politica: epsilon_greedy (casi empatado con greedy) | ELEGIDO: epsilon_greedy
+
+## 7. algoritmos
+Configuración: {'episodios': 5000, 'alpha': 0.1, 'gamma': 0.95, 'eps_inicial': 1.0, 'eps_min': 0.01, 'eps_decaimiento': 0.995, 'tau': 0.01, 'politica': 'epsilon_greedy'}
+ algoritmo | éxito eval | pasos eval | 1ª meta (ep.) | convergencia (ep.) | rec. media | rec. final | pasos final | oscilación | V(inicio)
+------------------------------------------------------------------------------------------------------------------------------------------
+     sarsa |       100% |       14.0 |           149 |                862 |       0.84 |       0.99 |        14.1 |      0.014 |    0.4836
+montecarlo |       100% |       16.0 |           149 |                556 |       0.93 |       0.99 |        16.1 |      0.009 |    0.4164
+
+## 8. tabla Q tras la primera meta
+sarsa: tras la primera meta (episodio 149) hay 1 valores de Q distintos de 0, en 1 casillas
+montecarlo: tras la primera meta (episodio 149) hay 53 valores de Q distintos de 0, en 24 casillas
+
+## 9. softmax con tau = 0.1: la casilla de salida a lo largo del entrenamiento
+tras 2000 ep.: pasos (últ. 10 %)  29.3 | Q(salida) [izq, abajo, der, arriba] = [0. 0. 0. 0.] | probabilidad de cada acción = [0.25 0.25 0.25 0.25]
+tras 3000 ep.: pasos (últ. 10 %)  18.6 | Q(salida) [izq, abajo, der, arriba] = [0.09 0.44 0.43 0.1 ] | probabilidad de cada acción = [0.02 0.5  0.46 0.02]
+tras 3500 ep.: pasos (últ. 10 %)  15.5 | Q(salida) [izq, abajo, der, arriba] = [0.36 0.39 0.42 0.36] | probabilidad de cada acción = [0.2  0.25 0.35 0.2 ]
+tras 4000 ep.: pasos (últ. 10 %)  17.9 | Q(salida) [izq, abajo, der, arriba] = [0.34 0.37 0.38 0.35] | probabilidad de cada acción = [0.21 0.27 0.3  0.22]
+tras 5000 ep.: pasos (últ. 10 %)  22.4 | Q(salida) [izq, abajo, der, arriba] = [0.32 0.29 0.35 0.32] | probabilidad de cada acción = [0.23 0.18 0.34 0.25]
+
+## 10. comprobación con 8 semillas (0-7); montecarlo usa epsilon_greedy
+      politica | éxito eval | pasos eval | 1ª meta (ep.) | convergencia (ep.) |  rec. media |  rec. final | pasos final |    oscilación |       V(inicio)
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+        greedy |  100% ± 0% | 14.2 ± 0.7 |     724 ± 792 |         1140 ± 850 | 0.79 ± 0.17 | 1.00 ± 0.00 |  14.2 ± 0.7 | 0.000 ± 0.000 | 0.5071 ± 0.0166
+epsilon_greedy |  100% ± 0% | 14.8 ± 1.0 |     756 ± 436 |         1350 ± 417 | 0.74 ± 0.08 | 0.99 ± 0.01 |  14.9 ± 1.0 | 0.010 ± 0.003 | 0.4690 ± 0.0240
+       softmax |  100% ± 0% | 14.0 ± 0.0 |     528 ± 308 |         1956 ± 529 | 0.64 ± 0.11 | 1.00 ± 0.00 |  14.0 ± 0.0 | 0.000 ± 0.000 | 0.5133 ± 0.0000
+    montecarlo |  100% ± 0% | 15.8 ± 1.2 |     755 ± 436 |          962 ± 402 | 0.83 ± 0.08 | 0.99 ± 0.01 |  16.0 ± 1.4 | 0.008 ± 0.002 | 0.3697 ± 0.0523
+

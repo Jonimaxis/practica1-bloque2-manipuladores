@@ -28,6 +28,10 @@ Características φ(s):
 Parámetros que usa además de los de SARSA (con valor por defecto):
     orden_fourier = 3      frecuencia máxima de cada onda (más orden: más detalle, más pesos)
     acoplamiento  = 2      cuántas variables puede mezclar una misma onda
+    alpha_decaimiento = 1  tras cada episodio α ← max(alpha_min, α·alpha_decaimiento), como ε.
+    alpha_min = 0          Con 1 (por defecto) α no cambia. Un α que baja deja que los pesos se
+                           asienten al final en vez de seguir oscilando (con α fijo, SARSA no
+                           tiene garantía de converger).
 
 Contrato: ver algoritmos/__init__.py. Como no hay tabla, el historial no lleva "Q" sino "W" (pesos).
 """
@@ -89,7 +93,8 @@ def entrenar(env, params, rng):
     W = np.zeros((n_acciones, phi.n))                # pesos: q(s, a) = W[a] · φ(s)
     historial = {"recompensa": [], "pasos": [], "epsilon": [], "delta_q": []}
 
-    alpha = params["alpha"] * phi.escala_alpha       # un α por característica (igual a α en one-hot)
+    alpha_actual = params["alpha"]
+    alpha = alpha_actual * phi.escala_alpha          # un α por característica (igual a α en one-hot)
     gamma = params["gamma"]
     nombre_politica = params["politica"]
     elegir = POLITICAS[nombre_politica]
@@ -121,7 +126,7 @@ def entrenar(env, params, rng):
 
             recompensa_total += recompensa
             pasos += 1
-            suma_delta += abs(params["alpha"] * error_td)         # en one-hot = |ΔQ| de la tabla
+            suma_delta += abs(alpha_actual * error_td)            # en one-hot = |ΔQ| de la tabla
             if not terminado:
                 f, q, accion = f_sig, q_sig, accion_sig
                 # q_sig se calculó con los pesos de antes de actualizar: se recalcula para s'
@@ -133,6 +138,9 @@ def entrenar(env, params, rng):
         historial["delta_q"].append(suma_delta / pasos)
 
         epsilon = actualizar_epsilon(epsilon, params)
+        if params.get("alpha_decaimiento", 1.0) != 1.0:
+            alpha_actual = max(params.get("alpha_min", 0.0), alpha_actual * params["alpha_decaimiento"])
+            alpha = alpha_actual * phi.escala_alpha
 
     def politica(estado):
         return greedy(W @ phi(estado), rng)

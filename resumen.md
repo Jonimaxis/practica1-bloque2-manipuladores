@@ -31,7 +31,6 @@ Contexto para seguir trabajando desde cero. Fecha: 9 de diciembre de 2026.
 | `politicas.py` | greedy, ε-greedy, softmax, `actualizar_epsilon` (ε·δ con mínimo) | Hecho (Tomas) |
 | `graficas.py`, `resultados.py`, `comparar.py` | Gráficas; cada ejecución se guarda en `resultados/<fecha>_.../`; comparar ejecuciones | Hecho (Tomas) |
 | `algoritmos/sarsa.py` | SARSA tabular | **Hecho (Mario)** |
-| `algoritmos/discretizador.py` | LunarLander continuo → estado entero | Subido, **ya no se usa** |
 | `algoritmos/montecarlo.py`, `qlearning.py`, `dqn.py` | Resto de algoritmos | Sin implementar |
 
 - **Contrato de los algoritmos** (`algoritmos/__init__.py`):
@@ -129,7 +128,6 @@ while not (terminado or truncado):
 ## 6. Archivos y restos de la sesión
 
 - **`algoritmos/sarsa.py`** (en GitHub): mi implementación, comentada.
-- **`algoritmos/discretizador.py`** (en GitHub): ya no tiene uso. Conviene borrarlo, o avisar al grupo antes.
 - **`git stash@{0}`** (solo en este PC): la conexión de SARSA con LunarLander discretizado y los scripts
   `probar_sarsa.py` (pruebas en paralelo con varias semillas) y `ver_agente.py` (ver jugar a un agente
   guardado). Se recupera con `git stash pop`. Si no hace falta: `git stash drop`.
@@ -144,7 +142,7 @@ while not (terminado or truncado):
    `sarsa_red.py`), añadirlo a `--algoritmo` en `main.py` y quitar el bloqueo de `entornos.py` para ese caso.
 4. Experimentos de SARSA para la memoria: políticas (greedy, ε-greedy, softmax) y barridos de α, γ, ε y τ,
    con varias semillas.
-5. Borrar `algoritmos/discretizador.py`.
+5. ~~Borrar `algoritmos/discretizador.py`~~ (hecho).
 6. Cosas comunes del grupo:
    - `config.py` tiene un único `PARAMS` para los dos entornos, y LunarLander necesita otros valores (γ≈0.99).
    - No hay decaimiento de τ.

@@ -10,7 +10,10 @@ tabla, y un valor se puede fijar en la base con un botón para pasar al siguient
 Usa las funciones de experimentos_sarsa.py; los resultados se guardan en resultados/experimentos_sarsa/.
 """
 
+import os
 import queue
+import subprocess
+import sys
 import threading
 import time
 import tkinter as tk
@@ -24,7 +27,9 @@ import experimentos_sarsa as exp
 
 POLITICAS = ["greedy", "epsilon_greedy", "softmax"]
 PARAMETROS_NUMERICOS = ["episodios", "alpha", "gamma", "eps_inicial", "eps_min", "eps_decaimiento", "tau",
-                        "orden_fourier"]
+                        "orden_fourier", "alpha_decaimiento", "alpha_min"]
+# Valor si la base del entorno no lo trae (son parámetros que solo usa sarsa_lineal)
+POR_DEFECTO = {"orden_fourier": 3, "alpha_decaimiento": 1.0, "alpha_min": 0.0}
 ENTEROS = ["episodios", "orden_fourier"]
 
 # Sin letras griegas ni flechas: el Tk de conda solo tiene fuentes básicas de X11 y no las dibuja
@@ -43,6 +48,8 @@ EXPLICACION = {
            "Tiene que ir en la escala de Q.",
     "orden_fourier": "Frecuencia máxima de las ondas coseno con las que sarsa_lineal aproxima Q. "
                      "Más orden: más detalle, pero más pesos que aprender (y más lento).",
+    "alpha_decaimiento": "Tras cada episodio alpha = alpha * alpha_decaimiento (sin bajar de alpha_min). "
+                         "1 = alpha fijo. Menor que 1: los pesos se asientan al final en vez de oscilar.",
 }
 
 ALGORITMOS = {
@@ -55,7 +62,7 @@ class Interfaz:
     def __init__(self, root):
         self.root = root
         root.title("Experimentos SARSA")
-        root.geometry("1550x920")
+        root.geometry("1550x950")
         self.cola = queue.Queue()          # mensajes del hilo del barrido a la ventana
         self.ultimo = None                 # parámetro del último barrido
         self.inicio = None                 # hora de inicio del barrido en curso
@@ -78,9 +85,9 @@ class Interfaz:
     def _panel_entorno(self, padre):
         marco = ttk.LabelFrame(padre, text="1. Entorno y algoritmo", padding=6)
         marco.pack(fill="x", pady=4)
-        self.entorno = tk.StringVar(value="frozenlake")
-        for clave, texto in [("frozenlake", "FrozenLake normal (el de config.py)"),
-                             ("frozenlake_resbaladizo", "FrozenLake resbaladizo (opcional, más difícil)"),
+        self.entorno = tk.StringVar(value="frozenlake8x8")
+        for clave, texto in [("frozenlake8x8", "FrozenLake 8x8 (el principal)"),
+                             ("frozenlake", "FrozenLake 4x4 (pruebas rápidas)"),
                              ("lunarlander", "LunarLander (solo sarsa_lineal, varios minutos)")]:
             ttk.Radiobutton(marco, text=texto, variable=self.entorno, value=clave,
                             command=self.cambiar_entorno).pack(anchor="w")
@@ -131,9 +138,12 @@ class Interfaz:
         fila = ttk.Frame(marco)
         fila.pack(fill="x")
         ttk.Label(fila, text="Semillas:").pack(side="left")
-        self.semillas = tk.StringVar(value="3")
+        self.semillas = tk.StringVar()
         ttk.Spinbox(fila, from_=1, to=20, textvariable=self.semillas, width=4).pack(side="left", padx=4)
-        ttk.Label(fila, text="Episodios de evaluación:").pack(side="left", padx=(10, 0))
+        ttk.Label(fila, text="Primera:").pack(side="left", padx=(6, 0))
+        self.primera_semilla = tk.StringVar()
+        ttk.Entry(fila, textvariable=self.primera_semilla, width=5).pack(side="left", padx=4)
+        ttk.Label(fila, text="Ep. evaluación:").pack(side="left", padx=(6, 0))
         self.n_eval = tk.StringVar(value=str(config.EPISODIOS_EVALUACION))
         ttk.Entry(fila, textvariable=self.n_eval, width=6).pack(side="left", padx=4)
         self.boton = ttk.Button(marco, text="Lanzar barrido", command=self.lanzar)
@@ -146,7 +156,7 @@ class Interfaz:
     def _panel_resultado(self, padre):
         marco = ttk.LabelFrame(padre, text="5. Resultado", padding=6)
         marco.pack(fill="x", pady=4)
-        self.mejor = ttk.Label(marco, text="(lanza un barrido)")
+        self.mejor = ttk.Label(marco, text="(lanza un barrido)", wraplength=360, justify="left")
         self.mejor.pack(anchor="w")
         fila = ttk.Frame(marco)
         fila.pack(fill="x", pady=4)
@@ -157,13 +167,16 @@ class Interfaz:
         self.boton_fijar = ttk.Button(marco, text="Fijar y pasar al siguiente parámetro",
                                       command=self.fijar, state="disabled")
         self.boton_fijar.pack(fill="x")
+        self.boton_ver = ttk.Button(marco, text="Ver jugar al agente (valor elegido, su mejor semilla)",
+                                    command=self.ver_agente, state="disabled")
+        self.boton_ver.pack(fill="x", pady=(4, 0))
 
     def _panel_graficas(self, padre):
         self.figura = Figure(figsize=(11, 4.5))
         self.lienzo = FigureCanvasTkAgg(self.figura, master=padre)
         NavigationToolbar2Tk(self.lienzo, padre).update()
         self.lienzo.get_tk_widget().pack(fill="both", expand=True)
-        self.texto = tk.Text(padre, height=14, font=("DejaVu Sans Mono", 10), wrap="none")
+        self.texto = tk.Text(padre, height=17, font=("DejaVu Sans Mono", 10), wrap="none")
         self.texto.pack(fill="x", pady=(6, 0))
 
     # ------------------------------------------------------------------ cambios en el formulario
@@ -173,7 +186,11 @@ class Interfaz:
         self.combo_algoritmo.config(values=[ALGORITMOS[a] for a in algoritmos],
                                     state="readonly" if len(algoritmos) > 1 else "disabled")
         self.algoritmo.set(ALGORITMOS[algoritmos[0]])
+        semillas, primera = exp.semillas_de(self.entorno.get())
+        self.semillas.set(str(semillas))
+        self.primera_semilla.set(str(primera))
         self.restaurar_base()
+        self.parametro.set("")             # empezar por el primero del orden del entorno
         self.cambiar_algoritmo()
 
     def algoritmo_elegido(self):
@@ -195,7 +212,9 @@ class Interfaz:
         lineal_continuo = self.algoritmo_elegido() == "sarsa_lineal" and self.entorno.get() == "lunarlander"
         for nombre, entrada in self.entradas_base.items():
             bloqueado = (nombre == p or (nombre == "politica" and p == "tau")
-                         or (nombre == "orden_fourier" and not lineal_continuo))   # en FrozenLake es one-hot
+                         or (nombre == "orden_fourier" and not lineal_continuo)    # en FrozenLake es one-hot
+                         or (nombre in ("alpha_decaimiento", "alpha_min")
+                             and self.algoritmo_elegido() != "sarsa_lineal"))
             if nombre == "politica":
                 entrada.config(state="disabled" if bloqueado else "readonly")
             else:
@@ -205,7 +224,7 @@ class Interfaz:
         base = exp.base_de(self.entorno.get())
         self.campos_base["politica"].set(base["politica"])
         for nombre in PARAMETROS_NUMERICOS:
-            self.campos_base[nombre].set(str(base.get(nombre, 3 if nombre == "orden_fourier" else "")))
+            self.campos_base[nombre].set(str(base.get(nombre, POR_DEFECTO.get(nombre, ""))))
 
     def leer_formulario(self):
         """Lee y valida todos los campos. Lanza ValueError con un mensaje claro si algo está mal."""
@@ -228,14 +247,17 @@ class Interfaz:
             base[nombre] = int(numero) if nombre in ENTEROS else numero
         try:
             semillas, n_eval = int(self.semillas.get()), int(self.n_eval.get())
+            primera = int(self.primera_semilla.get())
         except ValueError:
             raise ValueError("Semillas y episodios de evaluación tienen que ser enteros.")
-        return parametro, valores, base, semillas, n_eval
+        if semillas < 1 or n_eval < 1 or primera < 0:
+            raise ValueError("Hace falta al menos 1 semilla y 1 episodio de evaluación (y primera semilla >= 0).")
+        return parametro, valores, base, semillas, primera, n_eval
 
     # ------------------------------------------------------------------ barrido
     def lanzar(self):
         try:
-            parametro, valores, base, semillas, n_eval = self.leer_formulario()
+            parametro, valores, base, semillas, primera, n_eval = self.leer_formulario()
         except ValueError as e:
             messagebox.showerror("Revisa los datos", str(e))
             return
@@ -256,11 +278,12 @@ class Interfaz:
         for aviso in avisos:
             self.texto.insert("end", aviso + "\n")
         self.texto.insert("end", f"Entrenando {algoritmo} en {exp.ENTORNOS[entorno]['nombre']}: "
-                                 f"{len(valores)} valores x {semillas} semillas "
+                                 f"{len(valores)} valores x {semillas} semilla(s) "
                                  f"({base['episodios']} episodios cada una)...\n")
         self.boton.config(state="disabled")
         self.boton_fijar.config(state="disabled")
         self.combo_fijar.config(state="disabled")
+        self.boton_ver.config(state="disabled")
         self.barra.config(value=0, maximum=total)
         self.estado.config(text="Entrenando...")
         self.inicio = time.time()
@@ -268,8 +291,10 @@ class Interfaz:
         def trabajo():
             try:
                 por_valor = exp.barrido(parametro, valores, base, semillas, algoritmo, entorno, n_eval,
+                                        primera_semilla=primera,
                                         progreso=lambda h, t: self.cola.put(("progreso", h, t)))
-                self.cola.put(("fin", parametro, por_valor, base, semillas, algoritmo, entorno, avisos))
+                self.cola.put(("fin", parametro, por_valor, base, semillas, primera, algoritmo, entorno,
+                               avisos))
             except Exception as e:     # que un error no deje la ventana colgada
                 self.cola.put(("error", repr(e)))
 
@@ -299,28 +324,38 @@ class Interfaz:
                                 f"terminados ({minutos}:{segundos:02d})")
         self.root.after(200, self.revisar_cola)
 
-    def mostrar(self, parametro, por_valor, base, semillas, algoritmo, entorno, avisos):
-        texto = exp.tabla(parametro, por_valor)
+    def mostrar(self, parametro, por_valor, base, semillas, primera, algoritmo, entorno, avisos):
+        texto = exp.tabla(parametro, por_valor, entorno)
         exp.dibujar(self.figura, parametro, por_valor, exp.titulo(parametro, algoritmo, entorno, semillas), entorno)
         self.lienzo.draw()
-        ruta = exp.guardar(self.figura, parametro, entorno, algoritmo, base, semillas, texto)
+        ruta = exp.guardar(self.figura, parametro, entorno, algoritmo, base, semillas, texto, por_valor, primera)
+        self.ultima_ruta = ruta
 
-        mejor = exp.mejor_valor(por_valor)
+        mejor = exp.mejor_valor(por_valor, entorno)
         self.texto.delete("1.0", "end")
         for aviso in avisos:
             self.texto.insert("end", aviso + "\n")
         base_txt = ", ".join(f"{k}={v}" for k, v in base.items() if k != parametro)
-        self.texto.insert("end", f"{algoritmo} · Base: {base_txt}\n\n{texto}\n\n{exp.LEYENDA_TABLA}\n"
-                                 f"Guardado en {ruta}.png y .txt\n")
+        self.texto.insert("end", f"{algoritmo} · Base: {base_txt}\n\n{texto}\n\n{exp.leyenda(entorno)}\n"
+                                 f"Guardado en {ruta}.png, .txt y .npz (agentes)\n")
 
         self.ultimo = parametro
-        self.mejor.config(text=f"Mejor valor de {parametro}: {mejor}")
+        self.mejor.config(text=exp.texto_mejor(parametro, por_valor, entorno))
         self.combo_fijar.config(values=[str(v) for v in por_valor], state="readonly")
         self.valor_fijar.set(str(mejor))
         self.boton_fijar.config(state="normal")
+        self.boton_ver.config(state="normal")
         self.boton.config(state="normal")
         minutos, segundos = divmod(int(time.time() - self.inicio), 60)
         self.estado.config(text=f"Terminado en {minutos}:{segundos:02d}.")
+
+    def ver_agente(self):
+        """Abre ver_agente_sarsa.py en otro proceso (su ventana no bloquea esta)."""
+        carpeta = os.path.dirname(os.path.abspath(__file__))
+        subprocess.Popen([sys.executable, os.path.join(carpeta, "ver_agente_sarsa.py"), self.ultima_ruta + ".npz",
+                          "--valor", self.valor_fijar.get()], cwd=carpeta)
+        self.estado.config(text=f"Abriendo el agente con {self.ultimo}={self.valor_fijar.get()} "
+                                f"(los resultados salen en la terminal)...")
 
     def fijar(self):
         """Pone el valor elegido en la base y pasa al siguiente parámetro del orden recomendado."""
@@ -329,10 +364,13 @@ class Interfaz:
             self.campos_base["politica"].set("softmax")
         self.campos_base[parametro].set(valor)
         orden = exp.parametros_de(self.entorno.get(), self.algoritmo_elegido())
-        siguiente = orden[(orden.index(parametro) + 1) % len(orden)]
+        self.boton_fijar.config(state="disabled")
+        if parametro not in orden or parametro == orden[-1]:
+            self.estado.config(text=f"{parametro}={valor} fijado en la base. Era el último parámetro.")
+            return
+        siguiente = orden[orden.index(parametro) + 1]
         self.parametro.set(siguiente)
         self.cambiar_parametro()
-        self.boton_fijar.config(state="disabled")
         self.estado.config(text=f"{parametro}={valor} fijado en la base. Siguiente: {siguiente}.")
 
 
