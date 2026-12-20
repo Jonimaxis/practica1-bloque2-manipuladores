@@ -14,6 +14,9 @@ Los comandos se lanzan desde la carpeta principal del proyecto.
 5. **Sube** tu archivo de `valores/` y tus `datos/<algoritmo>_*.npz`.
 
 ## Para que todo sea comparable
+- **α = 0,1 y decaimiento de ε = 0,999 están fijados para todos** y no se prueban en cada algoritmo. Las dos pruebas
+  que los justifican en la memoria (α con SARSA, decaimiento con Q-Learning) se lanzan con
+  `python experimentos/lanzar.py generales`.
 - `valores/comun.py` tiene el mapa, la semilla, los episodios y los valores de partida. **Si se cambia, hay
   que relanzar los experimentos de todos.** `graficar.py` avisa si algún dato se entrenó con otras condiciones.
 - El estilo está solo en `graficar.py`. No hagáis gráficas aparte: si falta algo, se añade ahí para todos.

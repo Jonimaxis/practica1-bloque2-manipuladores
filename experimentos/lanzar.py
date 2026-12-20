@@ -3,6 +3,7 @@ lanzar.py — Entrena los experimentos de valores/<nombre>.py y guarda los datos
 
     python experimentos/lanzar.py sarsa                  # todos los experimentos de SARSA
     python experimentos/lanzar.py sarsa alpha gamma      # solo esos parámetros
+    python experimentos/lanzar.py generales              # alpha y decaimiento de ε (comun.GENERALES)
     python experimentos/lanzar.py sarsa final            # solo la configuración final (para comparar algoritmos)
 
 Cada experimento se guarda en datos/<algoritmo>_<parámetro>.npz (si ya existía, lo sustituye). Esa carpeta
@@ -69,11 +70,14 @@ def comprobar(algoritmo, parametro, base):
     desconocidos = [p for p in [parametro, *base] if p not in comun.BASE and p != "final"]
     if desconocidos:
         raise ValueError(f"Parámetros desconocidos: {desconocidos}. Existen: {', '.join(comun.BASE)}")
+    cambiados = [p for p in comun.FIJOS if p != parametro and base.get(p, comun.BASE[p]) != comun.BASE[p]]
+    if cambiados:
+        raise ValueError(f"{', '.join(cambiados)}: fijado para todos en valores/comun.py, no se puede cambiar.")
+    if parametro in comun.FIJOS and parametro not in comun.GENERALES.get(algoritmo, {}):
+        raise ValueError(f"{parametro} está fijado para todos en valores/comun.py: no se prueba con {algoritmo}.")
     politica = {**comun.BASE, **base}["politica"]
     if parametro in ("eps_min", "eps_decaimiento") and politica != "epsilon_greedy":
         raise ValueError(f"Con la política {politica}, {parametro} no hace nada.")
-    if parametro == "alpha" and algoritmo == "montecarlo":
-        raise ValueError("Monte Carlo no usa alpha (hace la media de los retornos).")
 
 
 def ejecutar(algoritmo, parametro, valores, base, progreso=None):
@@ -114,9 +118,15 @@ def guardar(datos, carpeta=CARPETA_DATOS):
 
 def main():
     p = argparse.ArgumentParser(description="Lanzar los experimentos de un algoritmo")
-    p.add_argument("nombre", help="archivo de valores/ sin .py: sarsa, qlearning, montecarlo...")
+    p.add_argument("nombre", help="archivo de valores/ sin .py (sarsa, qlearning...) o generales")
     p.add_argument("parametros", nargs="*", help="solo estos (por defecto, todos y 'final')")
     args = p.parse_args()
+    if args.nombre == "generales":
+        for algoritmo, pruebas in comun.GENERALES.items():
+            for parametro, valores in pruebas.items():
+                print(f"{algoritmo} · {parametro}: {valores}", flush=True)
+                print(f"   guardado en {os.path.relpath(guardar(ejecutar(algoritmo, parametro, valores, {})))}")
+        return
     try:
         m = importlib.import_module(f"valores.{args.nombre}")
     except ModuleNotFoundError:
@@ -128,7 +138,10 @@ def main():
         raise SystemExit(f"{malos} no está en experimentos/valores/{args.nombre}.py. Hay: {', '.join(todos)}")
     for e in elegidos:
         print(f"{m.ALGORITMO} · {e}: {todos[e]['valores']}", flush=True)
-        archivo = guardar(ejecutar(m.ALGORITMO, e, todos[e]["valores"], todos[e].get("base", {})))
+        try:
+            archivo = guardar(ejecutar(m.ALGORITMO, e, todos[e]["valores"], todos[e].get("base", {})))
+        except ValueError as error:
+            raise SystemExit(f"Error en valores/{args.nombre}.py: {error}")
         print(f"   guardado en {os.path.relpath(archivo)}")
     print("\nPara dibujarlo:  python experimentos/graficar.py")
 

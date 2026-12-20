@@ -20,3 +20,13 @@ BASE = {
     "eps_decaimiento": 0.999,
     "tau": 0.01,                # en FrozenLake Q < 1, así que τ tiene que ser pequeño
 }
+
+# Acordado en el grupo: estos valen lo mismo para todos y no se prueban en cada algoritmo
+FIJOS = ["alpha", "eps_decaimiento"]
+
+# Las dos pruebas que justifican esos valores en la memoria (apartados "Tasa de Aprendizaje" y
+# "Decaimiento de Epsilon"), cada una con un solo algoritmo:  python experimentos/lanzar.py generales
+GENERALES = {
+    "sarsa":     {"alpha": [1.0, 0.5, 0.1]},
+    "qlearning": {"eps_decaimiento": [0.9, 0.999, 0.9999]},
+}

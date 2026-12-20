@@ -118,7 +118,7 @@ class Interfaz:
         self.valores.set(" ".join(map(str, experimento["valores"])))
         for nombre, valor in {**comun.BASE, **experimento.get("base", {})}.items():
             self.base[nombre].set(str(valor))
-            fijo = nombre == p or (nombre == "politica" and p == "tau")
+            fijo = nombre == p or nombre in comun.FIJOS or (nombre == "politica" and p == "tau")
             self.entradas[nombre].config(state="disabled" if fijo else "normal")
 
     def lanzar(self):
