@@ -21,8 +21,8 @@ BASE = {
     "tau": 0.01,                # en FrozenLake Q < 1, así que τ tiene que ser pequeño
 }
 
-# Acordado en el grupo: estos valen lo mismo para todos y no se prueban en cada algoritmo
-FIJOS = ["alpha", "eps_decaimiento"]
+# Acordado en el grupo: en cada algoritmo solo se prueban γ, τ y la política. El resto vale lo mismo para todos
+FIJOS = ["episodios", "alpha", "eps_inicial", "eps_min", "eps_decaimiento"]
 
 # Las dos pruebas que justifican esos valores en la memoria (apartados "Tasa de Aprendizaje" y
 # "Decaimiento de Epsilon"), cada una con un solo algoritmo:  python experimentos/lanzar.py generales
