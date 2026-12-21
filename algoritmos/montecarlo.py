@@ -1,29 +1,3 @@
-"""
-montecarlo.py — Monte Carlo (versión del temario).    Responsable: ______
-
-Pseudocódigo del temario:
-    Q ← initialize(S, A) arbitrarily
-    M ← initialize(S, A) as empty list
-    while number of episodes is not reached:
-        Generate trajectory (s0, a0, r1, s1, a1 ... rT, sT) ~ πQ
-        G ← 0
-        for t = T−1 to 0:
-            G ← γ G + r_{t+1}
-            M[s_t, a_t] ← append(G)
-        for s ∈ S, a ∈ A:
-            Q[s, a] ← mean(M[s, a])
-
-Idea: a diferencia de SARSA y Q-Learning, NO actualiza durante el episodio. Juega el episodio
-entero con la política actual (πQ, p. ej. ε-greedy sobre Q) y al terminar calcula, recorriendo la
-trayectoria hacia atrás, el retorno REAL G que se obtuvo desde cada (s, a). Q(s, a) es la media de
-todos los retornos observados desde ese par. No usa α ni estimaciones de Q(s'): solo experiencia
-real (sin "bootstrapping"). Por eso necesita que los episodios terminen.
-
-Es "every-visit": si un par (s, a) aparece varias veces en el episodio, se guardan todos sus G.
-
-Contrato: ver algoritmos/__init__.py.
-"""
-
 import numpy as np
 
 from politicas import POLITICAS, actualizar_epsilon, greedy
