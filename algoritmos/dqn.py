@@ -1,9 +1,3 @@
-"""
-algoritmos/dqn.py — Deep Q-Network (DQN) compatible con el proyecto compartido
-(main.py, config.py, entornos.py, politicas.py, resultados.py y graficas.py).
-Requiere: torch, numpy, gymnasium.
-"""
-
 import numpy as np
 import torch
 import torch.nn as nn
