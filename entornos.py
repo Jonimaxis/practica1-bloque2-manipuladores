@@ -1,10 +1,3 @@
-"""
-entornos.py — Creación de los entornos.
-
-  - FrozenLake 4x4 (determinista): el estado es un entero (0..15) → vale para una tabla Q.
-  - LunarLander: la observación son 8 números reales (continua) → solo DQN puede usarla.
-"""
-
 import gymnasium as gym
 
 import config
