@@ -1,19 +1,3 @@
-"""
-sarsa.py — SARSA (on-policy TD(0)).    Responsable: Mario
-
-Actualización en CADA paso, con la acción a' que el agente va a tomar de verdad:
-    Q(s, a) ← Q(s, a) + α [ r + γ Q(s', a') − Q(s, a) ]
-(si s' es terminal, el objetivo es solo r)
-
-El nombre viene de la tupla que usa cada actualización: (S, A, R, S', A').
-Es ON-POLICY: a' se elige con la misma política que explora (ε-greedy, softmax...), así que
-SARSA aprende el valor de la política que de verdad sigue, exploración incluida. Por eso, cerca
-de un peligro (un agujero), aprende a mantenerse más lejos que Q-Learning, que usa max_a' Q(s',a')
-como si después siempre fuera a elegir la mejor acción.
-
-Contrato: ver algoritmos/__init__.py.
-"""
-
 import numpy as np
 
 from politicas import POLITICAS, actualizar_epsilon, greedy
