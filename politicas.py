@@ -1,21 +1,3 @@
-"""
-politicas.py — Políticas de selección de acción, COMPARTIDAS por los 4 algoritmos.
-
-Fórmulas del Tema 1 (Bloque 2), "Políticas comunes", "Q-Learning: Softmax" y
-"Balance exploración-explotación":
-
-  - Voraz (greedy):  â = argmax_a Q(s, a)
-  - ϵ-voraz:         con probabilidad ϵ ∈ [0, 1] una acción al azar; si no, â
-  - Softmax:         P(a|s) = e^(Q(s,a)/τ) / Σ_b e^(Q(s,b)/τ)
-                     τ grande → todas las acciones casi igual de probables (explora)
-                     τ pequeño → casi siempre la de mayor Q (explota)
-  - Decaimiento de ϵ tras cada episodio:  ϵ = ϵ·δ,  δ ∈ [0, 1]
-                     (con un mínimo eps_min para no dejar nunca de explorar)
-
-Todas reciben los valores Q de UN estado (un array con un valor por acción) y devuelven una
-acción, así da igual que Q venga de una tabla (tabulares) o de una red neuronal (DQN).
-"""
-
 import numpy as np
 
 
