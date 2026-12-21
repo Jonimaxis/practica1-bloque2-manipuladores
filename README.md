@@ -15,7 +15,7 @@ necesitan estados discretos).
 | `graficas.py` | Gráficas comunes: curva de aprendizaje, tabla Q y comparativas | estructura |
 | `resultados.py` | Guarda cada ejecución (config + datos) y la vuelve a cargar | estructura |
 | `comparar.py` | Compara ejecuciones guardadas (no entrena) | estructura |
-| `algoritmos/montecarlo.py` | Monte Carlo (versión del temario) | ______ |
+| `algoritmos/montecarlo.py` | Monte Carlo | ______ |
 | `algoritmos/sarsa.py` | SARSA | ______ |
 | `algoritmos/qlearning.py` | Q-Learning | ______ |
 | `algoritmos/dqn.py` | DQN | ______ |
