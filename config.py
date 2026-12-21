@@ -1,20 +1,3 @@
-"""
-config.py — Todos los parámetros del proyecto. Solo datos, nada de lógica.
-
-Ningún otro archivo debería tener números "a mano": si un valor se puede querer cambiar, va aquí.
-
-Este archivo es COMPARTIDO (está en git): aquí van los valores por defecto del equipo.
-Para probar tus propios valores sin pisar a nadie, crea un config_local.py (git lo ignora)
-con SOLO lo que quieras cambiar, por ejemplo:
-
-    ALGORITMO = "sarsa"
-    PARAMS["gamma"] = 0.5
-    PARAMS["episodios"] = 5000
-
-Se aplica al final de este archivo, así que sobrescribe lo de aquí. Cada ejecución guarda en su
-config.json los valores que se usaron de verdad, así que las comparaciones siguen siendo fiables.
-"""
-
 import os
 
 # ---------------------------------------------------------------------------------------------
