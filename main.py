@@ -1,17 +1,3 @@
-"""
-main.py — Punto de entrada único: entrena un algoritmo en un entorno, lo evalúa y dibuja resultados.
-
-    python main.py                                         # usa lo que diga config.py
-    python main.py --algoritmo sarsa --entorno frozenlake  # sobrescribe config.py
-    python main.py --algoritmo qlearning --politica softmax --episodios 5000
-    python main.py --entorno lunarlander --algoritmo dqn
-    python main.py --no-ver                                # sin la ventana final
-    python main.py --etiqueta gamma05                      # nombre para reconocerla al comparar
-
-Cada ejecución se guarda en resultados/<fecha>_.../ (config.json, datos.npz y gráficas);
-después se comparan con  python comparar.py
-"""
-
 import argparse
 import importlib
 import os
